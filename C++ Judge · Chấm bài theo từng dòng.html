@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C++ Judge · Chấm bài theo từng dòng</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fb;--card:#fff;--tx:#1b2033;--mu:#6b7390;--line:#e3e7f2;--ac:#5b5bf0;--ac2:#00b8d9;--ok:#12a566;--wr:#d98a00;--er:#e5484d;--okb:#e6f7ef;--wrb:#fff4dc;--erb:#fdeaea;--cb:#0f1424;--ct:#d6defa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1020;--card:#171b30;--tx:#e8ebfa;--mu:#8f98bd;--line:#2a3050;--ac:#8084ff;--okb:#10301f;--wrb:#3a2e0d;--erb:#3d1618;--cb:#080b17}}
+:root[data-theme="dark"]{--bg:#0d1020;--card:#171b30;--tx:#e8ebfa;--mu:#8f98bd;--line:#2a3050;--ac:#8084ff;--okb:#10301f;--wrb:#3a2e0d;--erb:#3d1618;--cb:#080b17}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(120deg,#4338ca,#5b5bf0 50%,#00b8d9);color:#fff;padding:18px 20px}
+.top{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:22px}h1 small{display:block;font-size:12.5px;font-weight:400;opacity:.85}
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.pill{background:rgba(255,255,255,.18);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600}
+.xp{width:130px;height:8px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}.xp i{display:block;height:100%;background:#fff;transition:width .6s}
+main{max-width:1200px;margin:18px auto;padding:0 14px;display:grid;grid-template-columns:260px 1fr;gap:16px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(30,40,90,.05)}
+.list{display:flex;flex-direction:column;gap:6px;max-height:80vh;overflow:auto}
+.it{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;border:1px solid transparent;color:var(--tx)}
+.it:hover{background:var(--bg)}.it.on{border-color:var(--ac);background:var(--bg)}.it b{color:var(--ac);margin-right:6px}.sc{font-size:12px;font-weight:700;color:var(--mu)}.sc.g{color:var(--ok)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bd{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px dashed var(--line);color:var(--mu)}.bd.on{background:var(--okb);color:var(--ok);border:1px solid var(--ok)}
+h2{margin:0 0 4px;font-size:19px}.mu{color:var(--mu);font-size:13px}.ex{background:var(--bg);border-radius:10px;padding:8px 12px;margin:8px 0;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+textarea{width:100%;min-height:300px;background:var(--cb);color:var(--ct);border:1px solid var(--line);border-radius:12px;padding:12px;font:13.5px/1.6 ui-monospace,Consolas,monospace;tab-size:4;resize:vertical}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button.b{all:unset;cursor:pointer;padding:10px 18px;border-radius:10px;font-weight:700;background:linear-gradient(120deg,var(--ac),var(--ac2));color:#fff}button.b.s{background:var(--bg);color:var(--tx);border:1px solid var(--line)}button.b:active{transform:scale(.97)}
+#res{display:none;margin-top:14px}.rh{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;--c:var(--ac);width:104px;height:104px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}.ring div{width:80px;height:80px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:26px;font-weight:800}
+.chk{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.chk i{font-style:normal;width:20px}.chk .h{color:var(--mu);font-size:12.5px}.y{color:var(--ok)}.n{color:var(--er)}
+.code{background:var(--cb);border-radius:12px;padding:8px 0;overflow-x:auto;margin-top:8px}.ln{display:flex;padding:0 12px;color:var(--ct);font:13px/1.65 ui-monospace,Consolas,monospace;white-space:pre}.ln .n{width:34px;color:#68729b;flex:none;user-select:none}
+.ln.er{background:rgba(229,72,77,.22);box-shadow:inset 3px 0 var(--er)}.ln.wr{background:rgba(217,138,0,.2);box-shadow:inset 3px 0 var(--wr)}.ln.ok{background:rgba(18,165,102,.17);box-shadow:inset 3px 0 var(--ok)}
+.nt{font:12.5px/1.5 system-ui,sans-serif;padding:2px 12px 2px 46px;white-space:normal}.nt.err{color:#ff8e92}.nt.warn{color:#ffc65c}.nt.ok{color:#58d69b}
+.note{font-size:12.5px;color:var(--mu);margin-top:10px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}.pop{animation:pop .4s}
+</style></head><body>
+<header><div class="top"><h1>🧪 C++ Judge<small>Chấm cú pháp &amp; cấu trúc từng dòng code · ôn thi cuối kì</small></h1>
+<div class="hud"><span class="pill" id="lv">Lv 1</span><div class="xp"><i id="xb"></i></div><span class="pill" id="xt">0 XP</span><span class="pill" id="st">🔥 0 ngày</span></div></div></header>
+<main>
+<aside class="card"><b>Danh sách bài</b><div class="list" id="list"></div><div class="badges" id="bd"></div></aside>
+<section>
+<div class="card"><h2 id="pt"></h2><div class="mu" id="pd"></div><div class="ex" id="px"></div>
+<textarea id="src" spellcheck="false" placeholder="Dán hoặc gõ code C++ của bạn vào đây…"></textarea>
+<div class="btns"><button class="b" id="go">⚡ Chấm bài</button><button class="b s" id="tpl">Chèn khung bài</button><button class="b s" id="clr">Xoá</button></div>
+<div class="note">Cách chấm: phân tích từng dòng (bỏ qua chú thích &amp; nội dung chuỗi), kiểm tra ngoặc, dấu ;, #include, using namespace, lỗi hay gặp ở Phụ lục B, rồi đối chiếu từng yêu cầu của đề. Đây là chấm tĩnh, không chạy chương trình: hãy vẫn biên dịch và thử ví dụ trong đề.</div></div>
+<div class="card" id="res"></div>
+</section></main>
+<script>
+const E=[
+{id:'1.1',t:'Số ngày của tháng',io:'std',d:'Nhập M, Y; in số ngày của tháng M năm Y (xét năm nhuận).',x:'M=4, Y=2021 → Tháng 4 năm 2021 có 30 ngày.',ck:[
+['Nhập M, Y bằng cin',/cin\s*>>/,6,'cin >> m >> y;'],
+['Rẽ nhánh theo tháng (switch / if)',/\b(switch|if)\s*\(/,10,'switch(m) hoặc if/else'],
+['Có đủ 28, 29, 30, 31',/(?=[\s\S]*\b28\b)(?=[\s\S]*\b29\b)(?=[\s\S]*\b30\b)[\s\S]*\b31\b/,12,'T2: 28/29; 4,6,9,11: 30; còn lại: 31'],
+['Điều kiện năm nhuận %400, %100, %4',/(?=[\s\S]*%\s*400)(?=[\s\S]*%\s*100)[\s\S]*%\s*4\b/,16,'Chia hết 400, hoặc chia hết 4 mà không chia hết 100'],
+['Xử lý tháng 4, 6, 9, 11',/(?=[\s\S]*\b4\b)(?=[\s\S]*\b6\b)(?=[\s\S]*\b9\b)[\s\S]*\b11\b/,8,'Nhóm tháng 30 ngày'],
+['Kết quả có chữ "ngày"',/cout[^;]*ng[aà]y/i,6,'In đúng câu như ví dụ',1]]},
+{id:'1.2',t:'Phân tích số nguyên dương M',io:'std',d:'Với M &lt; 2 tỉ: đếm số chữ số; kiểm tra chính phương, nguyên tố, đối xứng.',x:'M=12321 → 5 chữ số | chính phương | không nguyên tố | đối xứng',ck:[
+['Nhập M',/cin\s*>>/,5,''],
+['Đếm chữ số bằng vòng lặp chia 10',/(while|for)\s*\([^)]*\)[\s\S]{0,120}\/=?\s*10\b/,14,'while(n>0){dem++; n/=10;}'],
+['Chính phương dùng sqrt',/\bsqrt\s*\(/,12,'r=(long long)sqrt(M); r*r==M'],
+['Nguyên tố: lặp tới √M',/\w\s*\*\s*\w\s*<=?\s*\w+|<=?\s*(\(\w+\)\s*)?sqrt\s*\(/,14,'for(i=2;i*i<=n;i++)'],
+['Loại n < 2',/<\s*2\b/,6,'n &lt; 2 không là số nguyên tố'],
+['Đảo số: rev = rev*10 + n%10',/\*\s*10\s*\+/,14,'So sánh M với số đảo ngược']]},
+{id:'1.6',t:'Sắp xếp chẵn tăng – lẻ giảm',io:'std',d:'Dãy n số: chẵn đứng trước (tăng dần), lẻ đứng sau (giảm dần).',x:'40 35 12 13 17 32 4 19 7 18 → 4 12 18 32 40 35 19 17 13 7',ck:[
+['Đọc n và dãy bằng for',/for\s*\([^)]*\)[\s\S]{0,60}cin\s*>>/,10,'for(i<n) cin >> a[i];'],
+['Dùng std::sort',/\bsort\s*\(/,14,'sort(a, a+n, cmp);'],
+['Hàm so sánh tự định nghĩa',/bool\s+\w+\s*\(\s*(const\s+)?int\s*&?\s*\w+\s*,|\[[&=]?\]\s*\(/,16,'bool cmp(int a,int b)'],
+['Phân biệt chẵn/lẻ bằng %2',/%\s*2/,12,'a % 2 == 0'],
+['Chẵn tăng (<), lẻ giảm (>)',/return[^;]*<[^;]*>|return[^;]*>[^;]*<|return[^;]*<[^;]*;[\s\S]*?return[^;]*>|return[^;]*>[^;]*;[\s\S]*?return[^;]*</,16,'Chẵn: a&lt;b, lẻ: a&gt;b, chẵn trước lẻ'],
+['In dãy kết quả bằng for',/for\s*\([^)]*\)[\s\S]{0,80}cout/,8,'']]},
+{id:'2.2',t:'Truy xuất họ và tên',io:'std',d:'Nhập họ tên đầy đủ; viết hàm trả về họ (từ đầu) và tên (từ cuối).',x:'Nguyễn Thị Ngọc Huyền → Họ: Nguyễn | Tên: Huyền',ck:[
+['Đọc cả dòng bằng getline(cin, s)',/getline\s*\(\s*cin\s*,/,14,'Tên có dấu cách nên không dùng cin >> s'],
+['Hai hàm nhận và trả về string',/string\s+\w+\s*\(\s*(const\s+)?string[^)]*\)\s*\{[\s\S]*string\s+\w+\s*\(\s*(const\s+)?string[^)]*\)\s*\{/,18,'string layHo(string s) và string layTen(string s)'],
+['Tìm vị trí dấu cách (find)',/\b(find|rfind|find_first_of|find_last_of)\s*\(/,14,'find(\' \')'],
+['Tên: rfind / find_last_of',/\b(rfind|find_last_of)\s*\(/,14,'Tên là từ cuối cùng'],
+['Cắt xâu bằng substr',/\.substr\s*\(/,12,'s.substr(pos)'],
+['In "Họ:" và "Tên:"',/H[oọ]\s*:[\s\S]*T[eê]n\s*:/i,8,'',1]]},
+{id:'2.3',t:'Chuỗi Anagram',io:'std',d:'Nhập hai chuỗi a, b; viết hàm kiểm tra anagram.',x:'listen / sliten → là anagram | hnue / enhn → không phải',ck:[
+['Nhập hai chuỗi',/cin\s*>>|getline\s*\(/,8,''],
+['Hàm bool nhận hai string',/bool\s+\w+\s*\(\s*(const\s+)?string\s*&?\s*\w+\s*,\s*(const\s+)?string/,18,'bool laAnagram(string a, string b)'],
+['Sort 2 chuỗi hoặc mảng đếm',/sort\s*\([^;]*;[\s\S]*sort\s*\(|\[\s*(256|26)\s*\]|\bcnt\s*\[/,22,'sort cả hai rồi so sánh, hoặc int cnt[256]'],
+['So sánh độ dài / hai chuỗi',/\.(size|length)\s*\(\)|\w+\s*==\s*\w+/,12,''],
+['In cả hai kết luận',/anagram[\s\S]*kh[oô]ng\s+ph[aả]i|kh[oô]ng\s+ph[aả]i[\s\S]*anagram/i,10,'',1]]},
+{id:'3.1',t:'Dãy số nguyên từ tệp',io:'file',d:'songuyen.inp → songuyen.out: n; số nhỏ thứ hai (hoặc -1); các số chính phương sau khi biến đổi (chẵn ×2, lẻ ×3).',x:'8 12 7 4 6 9 2 → 7 / 4 / 16 4',ck:[
+['Mở songuyen.inp',/ifstream\s+\w+\s*\(\s*"songuyen\.inp"|\.open\s*\(\s*"songuyen\.inp"/i,10,'Đúng tên file như đề',1],
+['Ghi songuyen.out',/ofstream\s+\w+\s*\(\s*"songuyen\.out"|\.open\s*\(\s*"songuyen\.out"/i,10,'',1],
+['Đọc tới hết file: while(fin >> x)',/while\s*\(\s*\w+\s*>>\s*\w+\s*\)|while\s*\(\s*getline/,16,'Không dùng eof()'],
+['Biến đổi ×2 (chẵn) và ×3 (lẻ)',/(?=[\s\S]*\*\s*2)[\s\S]*\*\s*3/,14,'Cần %2 để chia nhóm'],
+['Số nhỏ thứ hai / -1',/-\s*1/,12,'Không có → ghi -1'],
+['Chính phương dùng sqrt',/\bsqrt\s*\(/,14,''],
+['Ghi ra fout',/\bfout\s*<<|\w+\s*<</,6,'']]},
+{id:'4.5',t:'Quản lý doanh thu sách',io:'file',d:'BOOK.INP → BOOK.OUT: in các sách có số lượng × giá ≥ 1000.',x:'4 sách → 2 / Tieng chim hot… / Song dong em dem',ck:[
+['Đúng tên BOOK.INP / BOOK.OUT',/(?=[\s\S]*BOOK\.INP)[\s\S]*BOOK\.OUT/i,12,'',1],
+['Dùng struct/class Sach',/\b(struct|class)\s+\w+/,14,'struct Sach{string ten; int nam, sl, gia;};'],
+['Đọc tên sách bằng getline',/getline\s*\(\s*\w+\s*,/,14,''],
+['ignore() sau khi đọc số',/\.ignore\s*\(/,16,'Tránh nuốt dòng'],
+['Điều kiện doanh thu ≥ 1000',/>=\s*1000/,14,'sl * gia >= 1000'],
+['Mảng/vector các sách',/\bvector\s*<|\w+\s+\w+\s*\[\s*\w*\s*\]/,10,''],
+['Ghi số lượng rồi tên sách',/fout\s*<</,10,'']]},
+{id:'5.1',t:'Lớp Circle',io:'std',d:'Lớp Circle(x,y,r): nhập, xuất, chu vi, diện tích (2 chữ số thập phân); sắp xếp 3 đối tượng theo diện tích tăng dần.',x:'0 0 3 / 1 1 1 / 2 2 2 → (1,1) r=1 … (0,0) r=3',ck:[
+['Khai báo class Circle',/\bclass\s+Circle\b/,12,''],
+['Có phần public:',/public\s*:/,8,'Thuộc tính để private'],
+['Phương thức nhập',/void\s+\w*(nhap|input|read)\w*\s*\(/i,10,''],
+['Phương thức xuất',/\w*(xuat|output|print|hienthi|display|show)\w*\s*\(/i,10,''],
+['Hằng PI (acos(-1) / M_PI)',/\bPI\b|M_PI|acos\s*\(\s*-\s*1|3\.14\d*/,12,'const double PI = acos(-1.0);'],
+['Phương thức const',/\)\s*const\s*\{/,8,'double dienTich() const'],
+['Mảng đối tượng Circle',/\bCircle\s+\w+\s*\[|vector\s*<\s*Circle/,10,''],
+['Sắp xếp theo diện tích',/\bsort\s*\(|\bswap\s*\(/,12,''],
+['In 2 chữ số thập phân',/setprecision\s*\(\s*2\s*\)|%\.2f/,10,'fixed &lt;&lt; setprecision(2)',1]]},
+{id:'5.2',t:'Lớp Fraction',io:'std',d:'Lớp Fraction(a,b): nhập, xuất, rút gọn, so sánh; sắp xếp 3 phân số tăng dần.',x:'2/4, 3/4, 1/3 → 1/3  1/2  3/4',ck:[
+['Khai báo class Fraction',/\bclass\s+Fraction\b/,12,''],
+['Hàm ước chung lớn nhất',/(gcd|__gcd|ucln)\s*\(/i,14,'gcd(a,b)=gcd(b,a%b)'],
+['Phương thức rút gọn',/\w*(rutgon|rut_gon|reduce|simplify)\w*\s*\(/i,14,''],
+['So sánh bằng nhân chéo',/\w+\s*\*\s*[\w.]+\s*[<>]=?\s*[\w.]+\s*\*\s*[\w.]+/,16,'a*d &lt; c*b'],
+['Đưa dấu âm lên tử số',/<\s*0/,8,''],
+['Sắp xếp (sort/swap)',/\bsort\s*\(|\bswap\s*\(/,12,''],
+['In dạng a/b',/<<\s*["']\/["']/,10,'',1],
+['Phương thức const',/\)\s*const\s*\{/,6,'']]},
+{id:'6.1',t:'Tổng biểu thức 1/1! + … + 1/n!',io:'std',d:'Nhập 1 ≤ n ≤ 20; in S làm tròn 6 chữ số thập phân.',x:'3 → 1.666667',ck:[
+['Nhập n',/cin\s*>>/,6,''],
+['Vòng for cộng dồn',/for\s*\([^)]*\)/,10,''],
+['Tính giai thừa dồn (*=)',/\*=|\*\s*i\b/,14,'gt *= i;'],
+['Chia số thực (1.0 / gt)',/1\.0*\s*\/|\(\s*double\s*\)\s*1\s*\/|static_cast\s*<\s*double\s*>\s*\(\s*1\s*\)\s*\/|\/\s*\(\s*double\s*\)/,22,'1/gt là chia nguyên → luôn 0'],
+['Kiểu đủ lớn (long long/double)',/long\s+long|double/,12,'n! tràn int từ 13!'],
+['Cộng dồn S += …',/\+=/,8,''],
+['In 6 chữ số thập phân',/setprecision\s*\(\s*6\s*\)|%\.6f/,14,'fixed &lt;&lt; setprecision(6)',1]]},
+{id:'6.4',t:'Tổng kết Marathon',io:'file',d:'MARATHON.INP → MARATHON.OUT: VĐV có chênh lệch (|2025−2026|) lớn nhất; các cặp VĐV có chênh lệch bằng nhau.',x:'… → Dang Anh Quyet / Nguyen Van Lai / A - B …',ck:[
+['Đúng tên MARATHON.INP / OUT',/(?=[\s\S]*MARATHON\.INP)[\s\S]*MARATHON\.OUT/i,14,'',1],
+['Tên bằng getline, số bằng >>',/getline\s*\(\s*\w+\s*,[\s\S]*>>/,12,''],
+['ignore() sau khi đọc số',/\.ignore\s*\(/,12,''],
+['Trị tuyệt đối',/\b(abs|llabs|fabs)\s*\(/,12,''],
+['Tìm chênh lệch lớn nhất',/\bmax\s*\(|>\s*\w*[mM]ax|[mM]ax\w*\s*=/,12,''],
+['Hai vòng for ghép cặp (j=i+1)',/for\s*\([^;]*;[^;]*;[^)]*\)[\s\S]*?for\s*\([^;]*=\s*\w+\s*\+\s*1/,16,''],
+['Lưu bằng struct/mảng/vector',/\bstruct\b|\bvector\s*<|\w+\s+\w+\s*\[\s*\w*\s*\]/,10,''],
+['Ghi cặp "A - B"',/<<\s*"\s*-\s*"/,12,'',1]]},
+{id:'7.2',t:'Chữ số diệu kỳ',io:'file',d:'magic.inp → magic.out: dòng 1 số chính phương, dòng 2 số nguyên tố.',x:'1 4 6 9 11 13 16 37 49 50 51 53 64 → 6 / 4',ck:[
+['Mở magic.inp',/(ifstream\s+\w+\s*\(|\.open\s*\()\s*"magic\.inp"/i,10,'',1],
+['Ghi magic.out',/(ofstream\s+\w+\s*\(|\.open\s*\()\s*"magic\.out"/i,10,'',1],
+['Đọc tới hết file',/while\s*\(\s*\w+\s*>>\s*\w+\s*\)/,16,'while(fin >> x)'],
+['Chính phương bằng sqrt',/\bsqrt\s*\(/,16,''],
+['Nguyên tố: i*i <= n',/\w\s*\*\s*\w\s*<=?\s*\w+|<=?\s*sqrt/,16,''],
+['Loại 1: n < 2',/<\s*2\b/,12,'1 không phải số nguyên tố'],
+['Biến đếm ++',/\+\+/,10,''],
+['Ghi 2 kết quả ra fout',/fout\s*<<[\s\S]*fout\s*<</,10,'']]}];
+
+function prep(src){let c='',s='',i=0,n=src.length;while(i<n){const a=src[i],b=src[i+1];
+if(a=='/'&&b=='/'){while(i<n&&src[i]!='\n'){c+=' ';s+=' ';i++}}
+else if(a=='/'&&b=='*'){c+='  ';s+='  ';i+=2;while(i<n&&!(src[i]=='*'&&src[i+1]=='/')){const h=src[i]=='\n'?'\n':' ';c+=h;s+=h;i++}if(i<n){c+='  ';s+='  ';i+=2}}
+else if(a=='"'||a=="'"){c+=a;s+=a;i++;while(i<n&&src[i]!=a&&src[i]!='\n'){if(src[i]=='\\'&&i+1<n&&src[i+1]!='\n'){c+=src[i]+src[i+1];s+='  ';i+=2;continue}c+=src[i];s+=' ';i++}if(src[i]==a){c+=a;s+=a;i++}}
+else{c+=a;s+=a;i++}}return{c,s}}
+const lineOf=(t,i)=>t.slice(0,i).split('\n').length;
+function lint(s,c){const L=[],add=(ln,sev,msg)=>L.push({ln,sev,msg});
+const st=[],P={')':'(',']':'[','}':'{'};let ln=1;
+for(let i=0;i<s.length;i++){const ch=s[i];if(ch=='\n'){ln++;continue}
+if('([{'.includes(ch)){let cls=false;if(ch=='{'){const j=s.slice(0,i).search(/[;{}][^;{}]*$/);const pre=s.slice(Math.max(0,j),i);cls=/\b(class|struct)\b/.test(pre)&&!/\(/.test(pre)}st.push([ch,ln,cls])}
+else if(P[ch]){const t=st.pop();if(!t)add(ln,'err','Thừa dấu '+ch+' (không có dấu mở tương ứng)');else if(t[0]!=P[ch])add(ln,'err','Dấu '+ch+' không khớp với '+t[0]+' mở ở dòng '+t[1]);else if(ch=='}'&&t[2]){const m=s.slice(i+1).match(/^\s*(\S)/);if(!m||!/[;\w*&]/.test(m[1]))add(ln,'err','Thiếu dấu ; sau } kết thúc class/struct')}}}
+st.forEach(t=>add(t[1],'err','Dấu '+t[0]+' mở ở đây nhưng không được đóng'));
+const lines=s.split('\n');let d=0;
+for(let k=0;k<lines.length;k++){const t=lines[k].trim();for(const ch of t){if(ch=='(')d++;else if(ch==')')d--}
+if(!t||t[0]=='#'||d>0)continue;
+if(/[;{},:(&|+\-*\/=<>?\\]$/.test(t))continue;
+const t2=t.replace(/^}\s*/,'');if(!t2||/^(else|do|try)$/.test(t2)||/^(else\s+)?(if|for|while|switch)\b.*\)$/.test(t2))continue;
+const nx=(lines.slice(k+1).find(l=>l.trim())||'').trim();
+if(/^[{<>+\-*\/&|?:.=)]/.test(nx))continue;
+if(nx[0]=='}'&&!/^(return|break|continue|cout|cin|fout|fin)\b/.test(t2))continue;
+add(k+1,'err','Có thể thiếu dấu ; ở cuối dòng')}
+const inc=[...c.matchAll(/#\s*include\s*<([\w.\/+]+)>/g)].map(m=>m[1]);
+if(!inc.includes('bits/stdc++.h'))[['iostream',/\b(cout|cin)\b/],['fstream',/\b(ifstream|ofstream|fstream)\b/],['sstream',/\bstringstream\b/],['iomanip',/\b(setprecision|setw)\b/],['cmath',/\b(sqrt|acos|fabs|pow|floor|ceil)\s*\(|\bM_PI\b/],['algorithm',/\b(sort|unique|reverse|transform|__gcd)\s*\(/],['vector',/\bvector\s*</],['set',/\bset\s*</],['string',/\b(string|getline)\b/]].forEach(([h,r])=>{const m=s.match(r);if(m&&!inc.includes(h))add(lineOf(s,m.index),h=='string'?'warn':'err','Thiếu #include &lt;'+h+'&gt;'.replace(/&lt;|&gt;/g,x=>x=='&lt;'?'<':'>'))});
+if(!/using\s+namespace\s+std\s*;/.test(s)){const m=s.match(/(?<!::)\b(cout|cin|endl|string|vector|ifstream|ofstream|getline|setprecision|fixed)\b/);if(m&&!/std::/.test(s))add(lineOf(s,m.index),'err','Thiếu using namespace std; (hoặc dùng std::)')}
+const mm=s.match(/\b(\w+)\s+main\s*\(/);if(!mm)add(1,'err','Không tìm thấy hàm main()');else if(mm[1]!='int')add(lineOf(s,mm.index),'err','main phải trả về int');
+[[/\bcin\s*<</,'err','cin dùng >> (không phải <<)'],[/\bcout\s*>>/,'err','cout dùng << (không phải >>)'],[/\.eof\s*\(\s*\)/,'warn','Tránh while(!eof()): phần tử cuối bị xử lý 2 lần. Dùng while(fin >> x)'],[/\b(if|while)\s*\(\s*\w+(\.\w+|\[\w+\])?\s*=\s*[^=]/,'warn','Dùng = thay vì == trong điều kiện?'],[/\b(cin|fin)\s*>>[^;]*;\s*getline\s*\(\s*(cin|fin)/,'warn','Thiếu cin.ignore() trước getline: dòng đọc sẽ rỗng'],[/\bgets\s*\(/,'err','gets() đã bị loại bỏ khỏi C++'],[/\bvoid\s+main/,'err','void main không chuẩn, dùng int main']].forEach(([r,sv,m])=>{const x=s.match(r);if(x&&!(sv=='err'&&m.startsWith('main')&&mm))add(lineOf(s,x.index),sv,m)});
+return L}
+function grade(src,ex){const{c,s}=prep(src),L=lint(s,c);
+const er=L.filter(x=>x.sev=='err').length,wr=L.length-er;
+const ck=ex.ck.concat(ex.io=='std'?[['Có lời nhắc nhập/xuất rõ ràng',/cout\s*<<\s*"[^"]{2,}"[\s\S]*cin\s*>>/,4,'cout << "Nhap n: ";',1]]:[]).map(k=>{const t=k[4]?c:s,m=t.match(k[1]);return{l:k[0],ok:!!m,p:k[2],h:k[3],ln:m?lineOf(t,m.index):0}});
+const W=ck.reduce((a,k)=>a+k.p,0),G=ck.reduce((a,k)=>a+(k.ok?k.p:0),0);
+const hd=src.split('\n').slice(0,8).join('\n'),hdr=/(\/\/|\/\*)/.test(hd)&&/(họ|ho\s*t|msv|mã|lớp|name|sv)/i.test(hd);
+const syn=Math.max(0,25-er*8-wr*3);let sc=Math.round(syn+(hdr?5:0)+70*G/W);if(er)sc=Math.min(sc,60);if(!src.trim())sc=0;
+return{L,ck,er,wr,syn,hdr,sc}}
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let S={best:{},xp:0,streak:0,last:'',n:0},cur=E[0];
+try{Object.assign(S,JSON.parse(localStorage.getItem('cppjudge')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('cppjudge',JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+function hud(){const lv=Math.floor(S.xp/150)+1;$('lv').textContent='Lv '+lv;$('xb').style.width=(S.xp%150)/150*100+'%';$('xt').textContent=S.xp+' XP';$('st').textContent='🔥 '+S.streak+' ngày';
+$('list').innerHTML=E.map(e=>{const b=S.best[e.id];return`<button class="it ${e===cur?'on':''}" data-id="${e.id}"><span><b>${e.id}</b>${e.t}</span><span class="sc ${b>=80?'g':''}">${b==null?'—':b>=80?'✓ '+b:b}</span></button>`}).join('');
+const A=Object.values(S.best);$('bd').innerHTML=[['🚀 Khởi động',S.n>0],['🎯 Chuẩn cú pháp (≥90)',A.some(x=>x>=90)],['🔥 Chuyên cần (3 ngày)',S.streak>=3],['👑 Bậc thầy (đủ bài ≥80)',A.filter(x=>x>=80).length>=E.length]].map(b=>`<span class="bd ${b[1]?'on':''}">${b[0]}</span>`).join('')}
+function pick(e){cur=e;$('pt').textContent='Bài '+e.id+' · '+e.t;$('pd').innerHTML=e.d+' <b>('+(e.io=='file'?'đọc/ghi tệp':'nhập/xuất màn hình')+')</b>';$('px').innerHTML='Ví dụ: '+e.x;$('res').style.display='none';hud()}
+$('list').onclick=ev=>{const b=ev.target.closest('.it');if(b)pick(E.find(e=>e.id==b.dataset.id))};
+$('src').onkeydown=ev=>{if(ev.key=='Tab'){ev.preventDefault();const t=ev.target,a=t.selectionStart;t.value=t.value.slice(0,a)+'    '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=a+4}};
+$('clr').onclick=()=>{$('src').value='';$('res').style.display='none'};
+$('tpl').onclick=()=>{const f=cur.io=='file';$('src').value='// Ho ten: ...\n// MSV: ...\n// Lop: K75 CNTT\n#include <iostream>\n'+(f?'#include <fstream>\n':'')+'using namespace std;\n\nint main() {\n    '+(f?'ifstream fin("...inp");\n    ofstream fout("...out");\n    if (!fin) return 1;\n    ':'')+'\n    return 0;\n}\n'};
+$('go').onclick=()=>{const src=$('src').value,r=grade(src,cur);
+const first=S.best[cur.id]==null,gain=Math.max(0,r.sc-(S.best[cur.id]||0));S.best[cur.id]=Math.max(r.sc,S.best[cur.id]||0);S.xp+=gain*2+(first?10:0);S.n++;
+const day=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();if(S.last!=day){S.streak=S.last==y?S.streak+1:1;S.last=day}save();
+const col=r.sc>=90?'var(--ok)':r.sc>=60?'var(--wr)':'var(--er)',tag=r.er?'⛔ Chưa biên dịch được (tối đa 60 điểm)':r.sc>=90?'🏆 Xuất sắc!':r.sc>=75?'👍 Tốt, sửa nốt vài chỗ':r.sc>=50?'💪 Còn thiếu yêu cầu':'🔧 Làm lại nào';
+const m={};r.L.forEach(x=>(m[x.ln]=m[x.ln]||[]).push(x));r.ck.forEach(k=>{if(k.ok&&k.ln)(m[k.ln]=m[k.ln]||[]).push({sev:'ok',msg:'✓ '+k.l})});
+const code=src.split('\n').map((t,i)=>{const a=m[i+1]||[],cl=a.some(x=>x.sev=='err')?'er':a.some(x=>x.sev=='warn')?'wr':a.length?'ok':'';return`<div class="ln ${cl}"><span class="n">${i+1}</span>${esc(t)||' '}</div>`+a.map(x=>`<div class="nt ${x.sev}">${x.sev=='err'?'✖ ':x.sev=='warn'?'⚠ ':''}${x.sev=='ok'?esc(x.msg):x.msg}</div>`).join('')}).join('');
+$('res').style.display='block';$('res').innerHTML=`<div class="rh pop"><div class="ring" style="--p:${r.sc};--c:${col}"><div>${r.sc}</div></div><div><h2>${tag}</h2><div class="mu">Cú pháp ${r.syn}/25 · Chú thích họ tên ${r.hdr?5:0}/5 · Yêu cầu đề ${r.sc>=0?Math.round(70*r.ck.reduce((a,k)=>a+(k.ok?k.p:0),0)/r.ck.reduce((a,k)=>a+k.p,0)):0}/70 · ${r.er} lỗi, ${r.wr} cảnh báo</div><div class="mu">+${gain*2+(first?10:0)} XP${r.hdr?'':' · Thiếu chú thích Họ tên/MSV/Lớp ở đầu file (đề thi yêu cầu)'}</div></div></div>
+<h3>Yêu cầu của đề</h3>${r.ck.map(k=>`<div class="chk"><i class="${k.ok?'y':'n'}">${k.ok?'✓':'✗'}</i><div>${k.l}${k.ok?` <span class="mu">(dòng ${k.ln})</span>`:`<div class="h">Gợi ý: ${k.h||'xem lại đề bài'}</div>`}</div></div>`).join('')}
+<h3>Chấm từng dòng code</h3><div class="code">${code}</div>`;hud();$('res').scrollIntoView({behavior:'smooth'})};
+pick(E[0]);
+</script></body></html>
